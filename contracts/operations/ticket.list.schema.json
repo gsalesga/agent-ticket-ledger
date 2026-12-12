@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/ticket.list/1.0",
+  "title": "Payload of ticket.list",
+  "description": "List tickets by computed status and/or assignee. Cancelled tickets are hidden unless requested. Owner: any (read-only).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_progress",
+        "paused",
+        "ready_to_close",
+        "closed",
+        "cancelled"
+      ]
+    },
+    "assignee": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "include_cancelled": {
+      "type": "boolean"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    }
+  }
+}

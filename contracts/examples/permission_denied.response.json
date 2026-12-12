@@ -1,0 +1,11 @@
+{
+  "contract_version": "1.0",
+  "in_reply_to": "ex-denied-0001",
+  "operation": "ticket.close",
+  "ok": false,
+  "dry_run": false,
+  "error": {
+    "code": "PERMISSION_DENIED",
+    "message": "ticket.close is written only by 'ticket-writer', not by 'auditable-writer'"
+  }
+}

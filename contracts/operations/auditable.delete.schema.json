@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/auditable.delete/1.0",
+  "title": "Payload of auditable.delete",
+  "description": "Soft-delete an optional, unsigned auditable. Rows are never removed. Owner: auditable-writer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticket",
+    "key",
+    "reason"
+  ],
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "pattern": "^TIX-[0-9]{6}$",
+      "description": "Ticket code, e.g. TIX-000001."
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 500
+    }
+  }
+}

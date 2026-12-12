@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/auditable.attach/1.0",
+  "title": "Payload of auditable.attach",
+  "description": "Attach a local file. It is copied into the attachments directory, content-addressed by SHA-256. Owner: auditable-writer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticket",
+    "path"
+  ],
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "pattern": "^TIX-[0-9]{6}$",
+      "description": "Ticket code, e.g. TIX-000001."
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    }
+  }
+}

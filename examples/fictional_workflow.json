@@ -1,0 +1,347 @@
+{
+  "description": "FICTIONAL DATA ONLY. Three made-up agents (AgentA, AgentB, ReviewerBot) and a gateway work on two made-up cases: a bug triage and a new-hire onboarding. No real people, companies or systems are represented.",
+  "fictional": true,
+  "report_date": "2030-01-10",
+  "roles": {
+    "ReviewerBot": "template-writer",
+    "AgentA": "ticket-writer",
+    "AgentB": "auditable-writer"
+  },
+  "steps": [
+    {
+      "agent": "ReviewerBot",
+      "role": "template-writer",
+      "operation": "batch",
+      "payload": {
+        "steps": [
+          {
+            "operation": "category.create",
+            "payload": {
+              "name": "engineering"
+            }
+          },
+          {
+            "operation": "category.create",
+            "payload": {
+              "name": "bugs",
+              "parent": "engineering"
+            }
+          },
+          {
+            "operation": "category.create",
+            "payload": {
+              "name": "people"
+            }
+          },
+          {
+            "operation": "category.create",
+            "payload": {
+              "name": "onboarding",
+              "parent": "people"
+            }
+          }
+        ]
+      },
+      "say": "ReviewerBot creates the category tree in one atomic batch"
+    },
+    {
+      "agent": "ReviewerBot",
+      "role": "template-writer",
+      "operation": "template.create",
+      "payload": {
+        "name": "bug-triage",
+        "title": "Bug triage",
+        "description": "Triage a reported defect (fictional).",
+        "default_categories": [
+          "engineering/bugs"
+        ],
+        "auditables": [
+          {
+            "key": "reproduce",
+            "type": "task",
+            "title": "Reproduce the issue",
+            "required": true
+          },
+          {
+            "key": "fix",
+            "type": "task",
+            "title": "Ship a fix"
+          },
+          {
+            "key": "qa_signoff",
+            "type": "signature",
+            "title": "QA sign-off",
+            "required": true
+          }
+        ]
+      },
+      "say": "ReviewerBot drafts the bug-triage template"
+    },
+    {
+      "agent": "ReviewerBot",
+      "role": "template-writer",
+      "operation": "template.publish",
+      "payload": {
+        "name": "bug-triage",
+        "version": 1
+      },
+      "say": "...and publishes it (now immutable)"
+    },
+    {
+      "agent": "ReviewerBot",
+      "role": "template-writer",
+      "operation": "template.create",
+      "payload": {
+        "name": "onboarding",
+        "title": "Onboarding",
+        "description": "Onboard a new team member (fictional).",
+        "default_categories": [
+          "people/onboarding"
+        ],
+        "auditables": [
+          {
+            "key": "accounts",
+            "type": "task",
+            "title": "Create accounts",
+            "required": true
+          },
+          {
+            "key": "laptop",
+            "type": "task",
+            "title": "Prepare laptop"
+          },
+          {
+            "key": "first_day",
+            "type": "date",
+            "title": "First day"
+          },
+          {
+            "key": "manager_signoff",
+            "type": "signature",
+            "title": "Manager sign-off",
+            "required": true
+          }
+        ]
+      },
+      "say": "ReviewerBot drafts the onboarding template"
+    },
+    {
+      "agent": "ReviewerBot",
+      "role": "template-writer",
+      "operation": "template.publish",
+      "payload": {
+        "name": "onboarding",
+        "version": 1
+      },
+      "say": "...and publishes it"
+    },
+    {
+      "agent": "AgentA",
+      "role": "ticket-writer",
+      "operation": "ticket.create",
+      "payload": {
+        "template": {
+          "name": "bug-triage"
+        },
+        "title": "Login button does nothing on the demo app",
+        "assignee": "AgentB"
+      },
+      "say": "AgentA opens a bug-triage ticket",
+      "expect_result": {
+        "code": "TIX-000001"
+      }
+    },
+    {
+      "agent": "AgentA",
+      "role": "ticket-writer",
+      "operation": "ticket.create",
+      "payload": {
+        "template": {
+          "name": "onboarding"
+        },
+        "title": "Onboard a fictional engineer (Sam Example)",
+        "assignee": "AgentB",
+        "data": {
+          "team": "demo-team"
+        }
+      },
+      "say": "AgentA opens an onboarding ticket",
+      "expect_result": {
+        "code": "TIX-000002"
+      }
+    },
+    {
+      "agent": "AgentB",
+      "role": "auditable-writer",
+      "operation": "auditable.set_state",
+      "payload": {
+        "ticket": "TIX-000001",
+        "key": "reproduce",
+        "state": "resolved",
+        "expected_state": "open"
+      },
+      "say": "AgentB reproduces the bug"
+    },
+    {
+      "agent": "AgentB",
+      "role": "auditable-writer",
+      "operation": "auditable.comment",
+      "payload": {
+        "ticket": "TIX-000001",
+        "text": "Reproduced on the demo build: the click handler is never bound."
+      },
+      "say": "AgentB leaves a comment"
+    },
+    {
+      "agent": "AgentB",
+      "role": "auditable-writer",
+      "operation": "auditable.schedule_alarm",
+      "payload": {
+        "ticket": "TIX-000001",
+        "key": "fix",
+        "due_date": "2030-01-11",
+        "lead_days": 2
+      },
+      "say": "AgentB schedules a due-date alarm for the fix"
+    },
+    {
+      "agent": "AgentB",
+      "role": "auditable-writer",
+      "operation": "ticket.close",
+      "payload": {
+        "ticket": "TIX-000001",
+        "reason": "Trying to close a ticket it does not own"
+      },
+      "say": "AgentB tries to close the ticket: single-writer rule says no",
+      "expect": "PERMISSION_DENIED"
+    },
+    {
+      "agent": "AgentA",
+      "role": "gateway",
+      "operation": "auditable.set_state",
+      "payload": {
+        "ticket": "TIX-000002",
+        "key": "accounts",
+        "state": "resolved"
+      },
+      "say": "A human asks through the gateway to mark accounts as done (delegated to auditable-writer)"
+    },
+    {
+      "agent": "AgentB",
+      "role": "auditable-writer",
+      "operation": "batch",
+      "payload": {
+        "steps": [
+          {
+            "operation": "auditable.comment",
+            "payload": {
+              "ticket": "TIX-000002",
+              "text": "Laptop ordered."
+            }
+          },
+          {
+            "operation": "auditable.set_state",
+            "payload": {
+              "ticket": "TIX-000002",
+              "key": "no_such_key",
+              "state": "resolved"
+            }
+          }
+        ]
+      },
+      "say": "AgentB sends a batch whose 2nd step fails: the comment is rolled back too",
+      "expect": "NOT_FOUND"
+    },
+    {
+      "agent": "AgentA",
+      "role": "ticket-writer",
+      "operation": "ticket.close",
+      "payload": {
+        "ticket": "TIX-000001",
+        "reason": "Dry run only",
+        "force": true
+      },
+      "say": "AgentA dry-runs a forced close: every check runs, nothing is written",
+      "dry_run": true
+    },
+    {
+      "agent": "AgentA",
+      "role": "gateway",
+      "operation": "ticket.view",
+      "payload": {
+        "ticket": "TIX-000001"
+      },
+      "say": "...the ticket is still in progress",
+      "expect_result": {
+        "status": "in_progress"
+      }
+    },
+    {
+      "agent": "AgentB",
+      "role": "auditable-writer",
+      "operation": "auditable.set_state",
+      "payload": {
+        "ticket": "TIX-000001",
+        "key": "fix",
+        "state": "resolved"
+      },
+      "say": "AgentB ships the fix"
+    },
+    {
+      "agent": "ReviewerBot",
+      "role": "gateway",
+      "operation": "auditable.sign",
+      "payload": {
+        "ticket": "TIX-000001",
+        "key": "qa_signoff",
+        "signer": "ReviewerBot",
+        "signer_kind": "agent",
+        "note": "Verified on the demo build."
+      },
+      "say": "ReviewerBot signs off through the gateway",
+      "expect_result": {
+        "ticket_status": "ready_to_close"
+      }
+    },
+    {
+      "agent": "AgentA",
+      "role": "ticket-writer",
+      "operation": "ticket.close",
+      "payload": {
+        "ticket": "TIX-000001",
+        "reason": "Fixed and signed off"
+      },
+      "say": "AgentA closes the bug ticket"
+    },
+    {
+      "agent": "AgentB",
+      "role": "auditable-writer",
+      "operation": "auditable.schedule_alarm",
+      "payload": {
+        "ticket": "TIX-000002",
+        "key": "first_day",
+        "due_date": "2030-01-12",
+        "lead_days": 3
+      },
+      "say": "AgentB schedules an alarm for the first day"
+    },
+    {
+      "agent": "AgentB",
+      "role": "auditable-writer",
+      "operation": "auditable.set_state",
+      "payload": {
+        "ticket": "TIX-000002",
+        "key": "laptop",
+        "state": "paused"
+      },
+      "say": "AgentB pauses the laptop task (waiting for stock)"
+    },
+    {
+      "agent": "AgentA",
+      "role": "gateway",
+      "operation": "ticket.list",
+      "payload": {},
+      "say": "Anyone can list tickets with their computed status"
+    }
+  ]
+}

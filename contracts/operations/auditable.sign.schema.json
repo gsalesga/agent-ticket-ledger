@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/auditable.sign/1.0",
+  "title": "Payload of auditable.sign",
+  "description": "Sign a signature auditable. Stores a SHA-256 fingerprint and resolves the auditable. Owner: auditable-writer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticket",
+    "key",
+    "signer",
+    "signer_kind"
+  ],
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "pattern": "^TIX-[0-9]{6}$",
+      "description": "Ticket code, e.g. TIX-000001."
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "signer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "signer_kind": {
+      "type": "string",
+      "enum": [
+        "human",
+        "agent"
+      ]
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 500
+    }
+  }
+}

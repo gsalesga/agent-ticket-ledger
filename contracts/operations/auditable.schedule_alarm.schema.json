@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/auditable.schedule_alarm/1.0",
+  "title": "Payload of auditable.schedule_alarm",
+  "description": "Schedule a due-date alarm. The daily report lists it from due_date - lead_days. Owner: auditable-writer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticket",
+    "key",
+    "due_date"
+  ],
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "pattern": "^TIX-[0-9]{6}$",
+      "description": "Ticket code, e.g. TIX-000001."
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "due_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "lead_days": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 365
+    }
+  }
+}

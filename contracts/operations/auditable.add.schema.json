@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/auditable.add/1.0",
+  "title": "Payload of auditable.add",
+  "description": "Add an extra auditable to an open ticket. Owner: auditable-writer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticket",
+    "key",
+    "type"
+  ],
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "pattern": "^TIX-[0-9]{6}$",
+      "description": "Ticket code, e.g. TIX-000001."
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,39}$",
+      "description": "Auditable type code."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "required": {
+      "type": "boolean"
+    },
+    "initial_state": {
+      "type": "string",
+      "enum": [
+        "open",
+        "paused",
+        "resolved",
+        "not_applicable",
+        "active"
+      ]
+    },
+    "data": {
+      "type": "object"
+    }
+  }
+}

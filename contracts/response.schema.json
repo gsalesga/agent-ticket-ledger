@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/response/1.0",
+  "title": "Response",
+  "description": "Every request gets exactly one response. ok=true carries 'result'; ok=false carries 'error' with a stable code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "in_reply_to",
+    "operation",
+    "ok",
+    "dry_run"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "1.0"
+    },
+    "in_reply_to": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "operation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "result": {},
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "INVALID_ENVELOPE",
+            "INVALID_PAYLOAD",
+            "UNKNOWN_OPERATION",
+            "PERMISSION_DENIED",
+            "NOT_FOUND",
+            "CONFLICT",
+            "TICKET_LOCKED",
+            "REQUIRED_PENDING",
+            "DUPLICATE_REQUEST",
+            "INTEGRITY_ERROR",
+            "DB_NOT_INITIALIZED",
+            "ALREADY_INITIALIZED",
+            "DB_BUSY",
+            "INTERNAL"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {}
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        }
+      }
+    },
+    {
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "const": false
+        }
+      }
+    }
+  ]
+}

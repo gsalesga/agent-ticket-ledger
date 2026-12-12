@@ -1,0 +1,19 @@
+{
+  "contract_version": "1.0",
+  "id": "ex-ticket-create-0001",
+  "operation": "ticket.create",
+  "requester": {
+    "kind": "agent",
+    "id": "AgentA"
+  },
+  "payload": {
+    "template": {
+      "name": "bug-triage"
+    },
+    "title": "Login button does nothing on the demo app",
+    "assignee": "AgentB",
+    "categories": [
+      "engineering/bugs"
+    ]
+  }
+}

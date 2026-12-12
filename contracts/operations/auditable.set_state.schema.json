@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/auditable.set_state/1.0",
+  "title": "Payload of auditable.set_state",
+  "description": "Change the state of a stateful auditable. expected_state gives optimistic concurrency (CONFLICT if it changed). Owner: auditable-writer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticket",
+    "key",
+    "state"
+  ],
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "pattern": "^TIX-[0-9]{6}$",
+      "description": "Ticket code, e.g. TIX-000001."
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "open",
+        "paused",
+        "resolved",
+        "not_applicable"
+      ]
+    },
+    "expected_state": {
+      "type": "string",
+      "enum": [
+        "open",
+        "paused",
+        "resolved",
+        "not_applicable"
+      ]
+    }
+  }
+}

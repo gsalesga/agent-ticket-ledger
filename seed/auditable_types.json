@@ -1,0 +1,108 @@
+{
+  "description": "Generic auditable types loaded by `agent-ticket-ledger seed` (written by the auditable-writer role).",
+  "auditable_types": [
+    {
+      "code": "comment",
+      "name": "Comment",
+      "description": "Free-text note. Stateless: always active, never blocks a ticket.",
+      "has_state": false,
+      "allowed_states": [
+        "active"
+      ],
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    {
+      "code": "task",
+      "name": "Task",
+      "description": "A unit of work with a lifecycle.",
+      "has_state": true,
+      "allowed_states": [
+        "open",
+        "paused",
+        "resolved",
+        "not_applicable"
+      ],
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    {
+      "code": "date",
+      "name": "Date",
+      "description": "A calendar milestone; pair it with an alarm.",
+      "has_state": true,
+      "allowed_states": [
+        "open",
+        "paused",
+        "resolved",
+        "not_applicable"
+      ],
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        }
+      }
+    },
+    {
+      "code": "file",
+      "name": "File",
+      "description": "Evidence delivered as one or more attachments.",
+      "has_state": true,
+      "allowed_states": [
+        "open",
+        "paused",
+        "resolved",
+        "not_applicable"
+      ],
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "expected": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    {
+      "code": "signature",
+      "name": "Signature",
+      "description": "An explicit sign-off. Resolved only by signing; a signature can be revoked once.",
+      "has_state": true,
+      "allowed_states": [
+        "open",
+        "paused",
+        "resolved",
+        "not_applicable"
+      ],
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      }
+    }
+  ]
+}

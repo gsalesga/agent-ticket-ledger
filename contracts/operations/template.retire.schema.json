@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/template.retire/1.0",
+  "title": "Payload of template.retire",
+  "description": "Retire a published template: no new tickets can use it. Owner: template-writer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "version"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,59}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

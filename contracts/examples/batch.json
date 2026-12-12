@@ -1,0 +1,29 @@
+{
+  "contract_version": "1.0",
+  "id": "ex-batch-0001",
+  "operation": "batch",
+  "requester": {
+    "kind": "agent",
+    "id": "AgentB"
+  },
+  "payload": {
+    "steps": [
+      {
+        "operation": "auditable.comment",
+        "payload": {
+          "ticket": "TIX-000001",
+          "text": "Fictional note: reproduced on the demo build."
+        }
+      },
+      {
+        "operation": "auditable.schedule_alarm",
+        "payload": {
+          "ticket": "TIX-000001",
+          "key": "fix",
+          "due_date": "2030-01-15",
+          "lead_days": 2
+        }
+      }
+    ]
+  }
+}

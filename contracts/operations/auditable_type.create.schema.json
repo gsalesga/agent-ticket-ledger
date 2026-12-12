@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/auditable_type.create/1.0",
+  "title": "Payload of auditable_type.create",
+  "description": "Create an auditable type (a new version if the code exists). Stateful types use a subset of open/paused/resolved/not_applicable; stateless types (comments) use ['active']. Owner: auditable-writer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "code",
+    "name",
+    "allowed_states"
+  ],
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,39}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "has_state": {
+      "type": "boolean",
+      "default": true
+    },
+    "allowed_states": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "enum": [
+          "open",
+          "paused",
+          "resolved",
+          "not_applicable",
+          "active"
+        ]
+      }
+    },
+    "data_schema": {
+      "type": "object",
+      "description": "JSON Schema (supported subset) for the auditable's data."
+    }
+  }
+}

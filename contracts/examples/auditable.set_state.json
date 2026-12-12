@@ -1,0 +1,15 @@
+{
+  "contract_version": "1.0",
+  "id": "ex-set-state-0001",
+  "operation": "auditable.set_state",
+  "requester": {
+    "kind": "agent",
+    "id": "AgentB"
+  },
+  "payload": {
+    "ticket": "TIX-000001",
+    "key": "reproduce",
+    "state": "resolved",
+    "expected_state": "open"
+  }
+}

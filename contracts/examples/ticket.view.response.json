@@ -1,0 +1,11 @@
+{
+  "contract_version": "1.0",
+  "in_reply_to": "ex-ticket-view-0001",
+  "operation": "ticket.view",
+  "ok": true,
+  "dry_run": false,
+  "result": {
+    "code": "TIX-000001",
+    "status": "in_progress"
+  }
+}

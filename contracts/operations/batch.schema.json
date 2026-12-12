@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/batch/1.0",
+  "title": "Payload of batch",
+  "description": "Several write operations executed in ONE transaction, all or nothing. Each step is validated against its own contract and executed under the role that owns it; every log row carries _meta.batch and _meta.step. Reads and nested batches are not allowed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "steps"
+  ],
+  "properties": {
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "operation",
+          "payload"
+        ],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "auditable.add",
+              "auditable.attach",
+              "auditable.comment",
+              "auditable.delete",
+              "auditable.revoke_signature",
+              "auditable.schedule_alarm",
+              "auditable.set_state",
+              "auditable.sign",
+              "auditable_type.create",
+              "category.create",
+              "template.create",
+              "template.publish",
+              "template.retire",
+              "ticket.cancel",
+              "ticket.categorize",
+              "ticket.close",
+              "ticket.create",
+              "ticket.reopen",
+              "ticket.update"
+            ]
+          },
+          "payload": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/ticket.view/1.0",
+  "title": "Payload of ticket.view",
+  "description": "Full view of one ticket, with its computed status. Owner: any (read-only).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticket"
+  ],
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "pattern": "^TIX-[0-9]{6}$",
+      "description": "Ticket code, e.g. TIX-000001."
+    }
+  }
+}

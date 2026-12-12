@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/ticket.update/1.0",
+  "title": "Payload of ticket.update",
+  "description": "Change the common data of an open ticket. Owner: ticket-writer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ticket"
+  ],
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "pattern": "^TIX-[0-9]{6}$",
+      "description": "Ticket code, e.g. TIX-000001."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "assignee": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "data": {
+      "type": "object"
+    }
+  }
+}
