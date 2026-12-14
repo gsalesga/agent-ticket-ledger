@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "agent-ticket-ledger/operations/template.publish/1.0",
   "title": "Payload of template.publish",
-  "description": "Publish a draft template. A published template is immutable (enforced by a trigger). Owner: template-writer.",
+  "description": "Publish a draft template. A published template is immutable (enforced by a trigger). Publishing retires the previously published version of the same template in the same transaction; the result lists those versions in `retired`. There is no manual retire operation. Owner: template-writer.",
   "type": "object",
   "additionalProperties": false,
   "required": [

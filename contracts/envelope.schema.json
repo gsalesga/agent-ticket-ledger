@@ -37,7 +37,6 @@
         "category.create",
         "template.create",
         "template.publish",
-        "template.retire",
         "ticket.cancel",
         "ticket.categorize",
         "ticket.close",

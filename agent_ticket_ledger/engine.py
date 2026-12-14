@@ -325,23 +325,25 @@ def _template(ctx: Context, name: str, version: int) -> sqlite3.Row:
     return row
 
 
-def _set_template_status(ctx: Context, p: dict, op_name: str, expected: str, new: str) -> dict:
-    tpl = _template(ctx, p["name"], p["version"])
-    if tpl["status"] != expected:
-        raise LedgerError("CONFLICT", f"template {p['name']} v{p['version']} is {tpl['status']}, expected {expected}")
-    ctx.conn.execute("UPDATE templates SET status = ?, updated_at = ? WHERE id = ?", (new, ctx.now, tpl["id"]))
-    ctx.log(op_name, "templates", tpl["id"], {"status": expected}, {"status": new})
-    return {"name": p["name"], "version": p["version"], "status": new}
-
-
-@operation("template.publish", TEMPLATE_WRITER, "Publish a draft template (it becomes immutable).")
+@operation("template.publish", TEMPLATE_WRITER,
+           "Publish a draft template (it becomes immutable); the previously published version is retired automatically.")
 def op_template_publish(ctx: Context, p: dict) -> dict:
-    return _set_template_status(ctx, p, "template.publish", "draft", "published")
-
-
-@operation("template.retire", TEMPLATE_WRITER, "Retire a published template (no new tickets).")
-def op_template_retire(ctx: Context, p: dict) -> dict:
-    return _set_template_status(ctx, p, "template.retire", "published", "retired")
+    tpl = _template(ctx, p["name"], p["version"])
+    if tpl["status"] != "draft":
+        raise LedgerError("CONFLICT", f"template {p['name']} v{p['version']} is {tpl['status']}, expected draft")
+    # At most one published version per template: retire the one that was published, in the same transaction.
+    previous = ctx.conn.execute(
+        "SELECT * FROM templates WHERE name = ? AND status = 'published' AND id <> ? ORDER BY version",
+        (p["name"], tpl["id"])).fetchall()
+    retired = []
+    for old in previous:
+        ctx.conn.execute("UPDATE templates SET status = 'retired', updated_at = ? WHERE id = ?", (ctx.now, old["id"]))
+        ctx.log("template.supersede", "templates", old["id"], {"status": "published", "version": old["version"]},
+                {"status": "retired", "superseded_by": p["version"]})
+        retired.append(old["version"])
+    ctx.conn.execute("UPDATE templates SET status = 'published', updated_at = ? WHERE id = ?", (ctx.now, tpl["id"]))
+    ctx.log("template.publish", "templates", tpl["id"], {"status": "draft"}, {"status": "published", "retires": retired})
+    return {"name": p["name"], "version": p["version"], "status": "published", "retired": retired}
 
 
 # --------------------------------------------------------------------------- ticket-writer

@@ -7,7 +7,21 @@ Pure Python 3.10+ standard library and SQLite (with the JSON1 functions, built i
 
 When several AI agents share one source of truth, the hard part is not storing tickets. The hard part is knowing, later, **who changed what, under which authority, and that nobody quietly rewrote history.** `agent-ticket-ledger` gives every table exactly one writer, enforced by SQLite itself. It also keeps tamper-evident, hash-chained logs and checks every request against a JSON contract before it touches the database.
 
-> Status: **v0.1.0**, an early but fully tested reference implementation (62 unit tests).
+> Status: **v0.1.0**, an early but fully tested reference implementation (70 unit tests).
+
+## Run it as a multi-agent system
+
+The repository includes everything needed to run four cooperating agents around one ledger, in Grok Bot or any agent runtime with a shell:
+
+| Agent | Drop-in instructions | Database role |
+|---|---|---|
+| Auditable-type catalogue | [`agents/auditable-catalog/AGENTS.md`](agents/auditable-catalog/AGENTS.md) | `auditable-writer` |
+| Template manager | [`agents/template-manager/AGENTS.md`](agents/template-manager/AGENTS.md) | `template-writer` |
+| Ticket creator | [`agents/ticket-creator/AGENTS.md`](agents/ticket-creator/AGENTS.md) | `ticket-writer` |
+| Ticket desk | [`agents/ticket-desk/AGENTS.md`](agents/ticket-desk/AGENTS.md) | `gateway` |
+
+1. Follow the [quickstart for Grok Bot](docs/quickstart-grok-bot.md): install the repo, create the ledger, create the four agents with those files, and run a first walkthrough with the exact prompts.
+2. Or replay the same steps without agents: `python3 examples/multi_agent_walkthrough.py` (fresh temporary ledger, ends with `verify` OK).
 
 ## Why
 
@@ -109,7 +123,7 @@ python3 -m unittest discover -s tests -v
 
 | Owner | Operations |
 |---|---|
-| `template-writer` | `category.create`, `template.create`, `template.publish`, `template.retire` |
+| `template-writer` | `category.create`, `template.create`, `template.publish` (publishing retires the previous published version automatically; there is no manual retire) |
 | `ticket-writer` | `ticket.create`, `ticket.update`, `ticket.close`, `ticket.reopen`, `ticket.cancel`, `ticket.categorize` |
 | `auditable-writer` | `auditable_type.create`, `auditable.add`, `auditable.set_state`, `auditable.comment`, `auditable.sign`, `auditable.revoke_signature`, `auditable.schedule_alarm`, `auditable.attach`, `auditable.delete` |
 | any role (read) | `ticket.view`, `ticket.list` |
@@ -154,10 +168,24 @@ agent_ticket_ledger/   engine (operations), db (roles + authorizer), chain (SHA-
 schema.sql             tables, v_tickets view, append-only triggers
 seed/                  auditable_types.json (5 generic types)
 contracts/             envelope, response, operations/*.schema.json, examples/
-examples/              fictional_workflow.py + fictional_workflow.json
-tests/                 unittest suite (62 tests)
+examples/              fictional_workflow.py + fictional_workflow.json,
+                       multi_agent_walkthrough.py (four agents' steps through the CLI)
+agents/                drop-in instruction files, one AGENTS.md per agent
+tests/                 unittest suite (64 tests)
+docs/agents/           design notes for the agents around the ledger (Markdown)
+docs/quickstart-grok-bot.md  step-by-step multi-agent setup and first walkthrough
 ticket_ledger.py       convenience entry point
 ```
+
+## Agents around the ledger
+
+How the ledger is used in a real multi-agent setup built with Grok Bot, with generic, anonymised agent instructions:
+
+- [Agents around the ledger](docs/agents/README.md): the full system, from auditable types and templates to tickets and daily review, and how agents map to the single-writer roles.
+- [Template manager agent](docs/agents/template-manager.md)
+- [Auditable-type catalogue agent](docs/agents/auditable-catalog.md)
+- [Ticket creator agent](docs/agents/ticket-creator.md)
+- [Ticket desk agent](docs/agents/ticket-desk.md)
 
 ## Fictional data notice
 

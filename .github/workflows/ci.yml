@@ -26,3 +26,5 @@ jobs:
         run: python3 ticket_ledger.py validate-contracts
       - name: Fictional workflow
         run: python3 examples/fictional_workflow.py
+      - name: Multi-agent walkthrough
+        run: python3 examples/multi_agent_walkthrough.py
