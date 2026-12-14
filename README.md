@@ -1,5 +1,7 @@
 # agent-ticket-ledger
 
+[![CI](https://github.com/gsalesga/agent-ticket-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/gsalesga/agent-ticket-ledger/actions/workflows/ci.yml)
+
 **An auditable, single-writer ticket ledger for multi-agent systems.**
 Pure Python 3.10+ standard library and SQLite (with the JSON1 functions, built in since SQLite 3.38). Zero dependencies.
 
