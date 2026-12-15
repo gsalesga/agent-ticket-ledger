@@ -103,6 +103,42 @@
           }
         }
       }
+    },
+    {
+      "code": "selection",
+      "name": "Selection",
+      "description": "A choice among fixed options (one value, or several if the template says so). Stateless.",
+      "has_state": false,
+      "allowed_states": [
+        "active"
+      ],
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "multiple": {
+            "type": "boolean"
+          },
+          "values": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        }
+      }
     }
   ]
 }

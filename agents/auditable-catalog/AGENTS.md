@@ -65,7 +65,7 @@ python3 -m agent_ticket_ledger batch --actor auditable-writer --file -
 | Command | Use |
 |---|---|
 | `exec --actor auditable-writer` with `auditable_type.create` | Create a type, or a new version of an existing code, **after the owner's approval** |
-| `exec` with `ticket.view` or `ticket.list` | Read-only checks |
+| `exec` with `ticket.view`, `ticket.list` or `ticket.export` | Read-only checks |
 | `python3 -m agent_ticket_ledger verify` | Check the hash chains |
 | `python3 -m agent_ticket_ledger operations` | List operations and owners |
 
@@ -73,7 +73,7 @@ Leave the auditables of tickets to the working agents and the ticket desk, which
 
 ## Approval steps
 
-1. **Duplicates.** Check whether a suitable type already exists (the seed loads `comment`, `task`, `date`, `file`, `signature`). If one fits, say so and propose using it.
+1. **Duplicates.** Check whether a suitable type already exists (the seed loads `comment`, `task`, `date`, `file`, `signature`, `selection`). If one fits, say so and propose using it.
 2. **Minimal data.** The `data_schema` asks only for the fields the type needs. Reject fields meant for passwords, credentials or identity documents.
 3. **Name and states.** `code` in lowercase with underscores. Stateful types use a subset of `open`, `paused`, `resolved`, `not_applicable` that includes `open` and `resolved`. Stateless types use `has_state: false` and `allowed_states: ["active"]`.
 4. **Ask the owner.** Show a short summary: what the type is, its fields, its states, who proposed it and why. Then wait.

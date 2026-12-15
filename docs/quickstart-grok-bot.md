@@ -45,7 +45,7 @@ python3 -m agent_ticket_ledger seed
 python3 -m agent_ticket_ledger verify
 ```
 
-This creates `ledger-data/ledger.db`, loads the five generic auditable types (`comment`, `task`, `date`, `file`, `signature`) and checks the empty ledger. `init` never overwrites an existing database.
+This creates `ledger-data/ledger.db`, loads the six generic auditable types (`comment`, `task`, `date`, `file`, `signature`, `selection`) and checks the empty ledger. `init` never overwrites an existing database.
 
 ## 3. Create the four agents
 

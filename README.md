@@ -7,7 +7,7 @@ Pure Python 3.10+ standard library and SQLite (with the JSON1 functions, built i
 
 When several AI agents share one source of truth, the hard part is not storing tickets. The hard part is knowing, later, **who changed what, under which authority, and that nobody quietly rewrote history.** `agent-ticket-ledger` gives every table exactly one writer, enforced by SQLite itself. It also keeps tamper-evident, hash-chained logs and checks every request against a JSON contract before it touches the database.
 
-> Status: **v0.1.0**, an early but fully tested reference implementation (70 unit tests).
+> Status: **v0.1.0**, an early but fully tested reference implementation (77 unit tests).
 
 ## Run it as a multi-agent system
 
@@ -107,12 +107,12 @@ python3 -m unittest discover -s tests -v
 | Command | What it does |
 |---|---|
 | `init [--schema FILE]` | Creates a new database from `schema.sql` (WAL, foreign keys on). Never overwrites an existing file. |
-| `seed [--file FILE]` | Loads the 5 generic auditable types (`comment`, `task`, `date`, `file`, `signature`). Safe to run more than once. |
+| `seed [--file FILE]` | Loads the 6 generic auditable types (`comment`, `task`, `date`, `file`, `signature`, `selection`). Safe to run more than once. |
 | `exec --actor ROLE (--file F \| --json S) [--dry-run]` | Executes one envelope and prints the JSON response. If `--file` is `-` or missing, the envelope is read from stdin. |
 | `batch --actor ROLE --file F [--dry-run]` | Executes a `batch` envelope atomically: if any step fails, nothing is written. |
 | `verify [--json]` | Recomputes the hash chains and runs SQLite `integrity_check` and `foreign_key_check`. Also checks signature fingerprints and attachment SHA-256s. |
 | `validate-contracts [--file F ...] [--json]` | Checks every schema and the operation catalogue (envelope ⇄ files ⇄ engine), and validates the examples. |
-| `daily-report [--today YYYY-MM-DD] [--json]` | Read-only report: totals by computed status, open tickets, due or overdue alarms, and chain health. |
+| `daily-report [--today YYYY-MM-DD] [--json]` | Read-only report: totals by computed status, open tickets, due or overdue alarms, and chain health. A template can hide its tickets from the report (`daily_report`: `always` by default, `with_alarm` or `never`). |
 | `operations` | Lists every operation and its owning role. |
 
 **Common options:** `--db FILE`, `--dir DIR` (`DIR/ledger.db` plus `DIR/attachments/`) and `--contracts DIR`.
@@ -125,8 +125,8 @@ python3 -m unittest discover -s tests -v
 |---|---|
 | `template-writer` | `category.create`, `template.create`, `template.publish` (publishing retires the previous published version automatically; there is no manual retire) |
 | `ticket-writer` | `ticket.create`, `ticket.update`, `ticket.close`, `ticket.reopen`, `ticket.cancel`, `ticket.categorize` |
-| `auditable-writer` | `auditable_type.create`, `auditable.add`, `auditable.set_state`, `auditable.comment`, `auditable.sign`, `auditable.revoke_signature`, `auditable.schedule_alarm`, `auditable.attach`, `auditable.delete` |
-| any role (read) | `ticket.view`, `ticket.list` |
+| `auditable-writer` | `auditable_type.create`, `auditable.add`, `auditable.set_state`, `auditable.select`, `auditable.comment`, `auditable.sign`, `auditable.revoke_signature`, `auditable.schedule_alarm`, `auditable.attach`, `auditable.delete` |
+| any role (read) | `ticket.view`, `ticket.list`, `ticket.export` (bulk read from one consistent snapshot) |
 | per step | `batch` |
 
 Every request uses the same envelope:
@@ -166,7 +166,7 @@ The `id` is an idempotency key: the same request is never executed twice (`DUPLI
 agent_ticket_ledger/   engine (operations), db (roles + authorizer), chain (SHA-256),
                        schema_validator (stdlib JSON Schema), contracts, report, cli
 schema.sql             tables, v_tickets view, append-only triggers
-seed/                  auditable_types.json (5 generic types)
+seed/                  auditable_types.json (6 generic types)
 contracts/             envelope, response, operations/*.schema.json, examples/
 examples/              fictional_workflow.py + fictional_workflow.json,
                        multi_agent_walkthrough.py (four agents' steps through the CLI)

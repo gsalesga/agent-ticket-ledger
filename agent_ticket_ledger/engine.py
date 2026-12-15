@@ -168,6 +168,40 @@ def active_type(ctx: Context, code: str) -> sqlite3.Row:
     return row
 
 
+def check_selection_values(options: list, multiple: bool, values: Any) -> list:
+    """Values of a selection auditable: strings taken from the options, at most one unless 'multiple'."""
+    if not isinstance(values, list) or any(not isinstance(v, str) for v in values):
+        raise _invalid("selection values must be a list of strings")
+    if len(set(values)) != len(values):
+        raise _invalid("selection values contain duplicates")
+    unknown = [v for v in values if v not in options]
+    if unknown:
+        raise _invalid(f"selection values are not among the options: {unknown}", options)
+    if not multiple and len(values) > 1:
+        raise _invalid("this selection accepts one value at most (multiple is false)")
+    return values
+
+
+def selection_data(spec: dict) -> dict:
+    """Build the data of a selection auditable from its spec: options (fixed), multiple (fixed) and values."""
+    options = spec.get("options")
+    if not isinstance(options, list) or not 1 <= len(options) <= 40:
+        raise _invalid("a selection auditable needs 'options': a list of 1 to 40 texts")
+    for text in options:
+        if not isinstance(text, str) or not 1 <= len(text) <= 80 or "|" in text or text != text.strip():
+            raise _invalid("each option must be a trimmed text of 1 to 80 characters without '|'", text)
+    if len({o.casefold() for o in options}) != len(options):
+        raise _invalid("options must be unique (ignoring case)")
+    multiple = spec.get("multiple", False)
+    if not isinstance(multiple, bool):
+        raise _invalid("'multiple' must be true or false")
+    extra = set(spec.get("data") or {}) - {"values"}
+    if extra:
+        raise _invalid(f"a selection auditable only accepts data.values, not {sorted(extra)}")
+    values = check_selection_values(options, multiple, (spec.get("data") or {}).get("values", []))
+    return {"options": list(options), "multiple": multiple, "values": values}
+
+
 def next_version(ctx: Context, table: str, column: str, value: str) -> int:
     return ctx.conn.execute(f"SELECT COALESCE(max(version), 0) + 1 FROM {table} WHERE {column} = ?", (value,)).fetchone()[0]
 
@@ -213,7 +247,12 @@ def insert_auditable(ctx: Context, ticket_id: int, spec: dict, position: int, or
         raise _invalid(f"initial state '{state}' is not allowed for type '{ty['code']}'", allowed)
     if ty["code"] == "signature" and state == "resolved":
         raise _invalid("a signature auditable is resolved only by signing it")
-    data = spec.get("data") or {}
+    if ty["code"] == "selection":
+        data = selection_data(spec)
+    elif "options" in spec or "multiple" in spec:
+        raise _invalid("'options' and 'multiple' only apply to the 'selection' type")
+    else:
+        data = spec.get("data") or {}
     errors = validate(data, json.loads(ty["data_schema"]))
     if errors:
         raise _invalid(f"data does not match the schema of type '{ty['code']}'", errors)
@@ -304,9 +343,16 @@ def op_template_create(ctx: Context, p: dict) -> dict:
         state = spec.get("initial_state")
         if state is not None and state not in allowed:
             raise _invalid(f"auditables[{i}]: initial state '{state}' not allowed for type '{ty['code']}'", allowed)
-        items.append({k: spec[k] for k in ("key", "type", "title", "required", "initial_state", "data") if k in spec})
+        if ty["code"] == "selection":
+            selection_data(spec)  # validate options, multiple and the default values now
+        elif "options" in spec or "multiple" in spec:
+            raise _invalid(f"auditables[{i}]: 'options' and 'multiple' only apply to the 'selection' type")
+        items.append({k: spec[k] for k in ("key", "type", "title", "required", "initial_state", "data", "options", "multiple")
+                      if k in spec})
     defaults = [resolve_category(ctx, c)["path"] for c in p.get("default_categories", [])]
     definition = {"auditables": items, "default_categories": defaults}
+    if "daily_report" in p:  # always (default) | with_alarm | never
+        definition["daily_report"] = p["daily_report"]
     version = next_version(ctx, "templates", "name", p["name"])
     cur = ctx.conn.execute(
         "INSERT INTO templates (name, version, title, description, definition, status, created_by, created_at, updated_at) "
@@ -401,8 +447,19 @@ def op_ticket_update(ctx: Context, p: dict) -> dict:
     ticket = load_ticket(ctx, p["ticket"])
     ensure_editable(ticket)
     changes = {k: p[k] for k in ("title", "description", "assignee") if k in p}
+    if "mode" in p and "data" not in p:
+        raise _invalid("'mode' only applies together with 'data'")
     if "data" in p:
-        changes["data"] = canonical(p["data"])
+        if p.get("mode", "replace") == "merge":  # only the given keys change; null removes a key
+            merged = dict(_json(ticket["data"]) or {})
+            for key, value in p["data"].items():
+                if value is None:
+                    merged.pop(key, None)
+                else:
+                    merged[key] = value
+            changes["data"] = canonical(merged)
+        else:
+            changes["data"] = canonical(p["data"])
     if not changes:
         raise _invalid("nothing to update")
     _update_ticket(ctx, ticket, "ticket.update", **changes)
@@ -519,6 +576,19 @@ def op_auditable_comment(ctx: Context, p: dict) -> dict:
     insert_auditable(ctx, ticket["id"], {"key": key, "type": "comment", "title": title, "data": {"text": text}},
                      n, "extra", "auditable.comment")
     return {"code": ticket["code"], "key": key}
+
+
+@operation("auditable.select", AUDITABLE_WRITER, "Choose the value(s) of a selection auditable (an empty list clears it).")
+def op_auditable_select(ctx: Context, p: dict) -> dict:
+    ticket = load_ticket(ctx, p["ticket"])
+    ensure_editable(ticket)
+    aud = load_auditable(ctx, ticket, p["key"])
+    if aud["type_code"] != "selection":
+        raise _invalid(f"auditable '{p['key']}' is of type '{aud['type_code']}', not 'selection'")
+    data = _json(aud["data"])
+    values = check_selection_values(data["options"], data["multiple"], p["values"])
+    _update_auditable(ctx, aud, "auditable.select", data=canonical({**data, "values": values}))
+    return {"code": ticket["code"], "key": aud["key"], "values": values}
 
 
 @operation("auditable.sign", AUDITABLE_WRITER, "Sign a signature auditable (resolves it).")
@@ -646,6 +716,30 @@ def op_ticket_view(ctx: Context, p: dict) -> dict:
             "last_activity": t["last_activity"], "template": {"name": tpl["name"], "version": tpl["version"]},
             "categories": categories, "auditables": auditables, "signatures": signatures,
             "attachments": attachments, "alarms": alarms}
+
+
+@operation("ticket.export", None, "Bulk read: many tickets (full view + categories) from ONE consistent snapshot.")
+def op_ticket_export(ctx: Context, p: dict) -> dict:
+    where, args = [], []
+    if "template" in p:
+        where.append("t.template_id IN (SELECT id FROM templates WHERE name = ?)")
+        args.append(p["template"])
+    if "category" in p:
+        path = resolve_category(ctx, p["category"])["path"]
+        where.append("EXISTS (SELECT 1 FROM ticket_categories tc JOIN categories c ON c.id = tc.category_id "
+                     "WHERE tc.ticket_id = t.id AND (c.path = ? OR substr(c.path, 1, ?) = ?))")
+        args += [path, len(path) + 1, path + "/"]
+    if "status" in p:
+        where.append("t.status = ?")
+        args.append(p["status"])
+    elif not p.get("include_cancelled", False):
+        where.append("t.status <> 'cancelled'")
+    clause = (" WHERE " + " AND ".join(where)) if where else ""
+    total = ctx.conn.execute(f"SELECT count(*) FROM v_tickets t{clause}", args).fetchone()[0]
+    codes = [r[0] for r in ctx.conn.execute(f"SELECT t.code FROM v_tickets t{clause} ORDER BY t.id DESC LIMIT ?",
+                                            (*args, p.get("limit", 200)))]
+    tickets = [op_ticket_view(ctx, {"ticket": code}) for code in codes]
+    return {"total": total, "returned": len(tickets), "snapshot": ctx.now, "tickets": tickets}
 
 
 @operation("ticket.list", None, "List tickets filtered by computed status and assignee.")

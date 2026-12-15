@@ -1,0 +1,14 @@
+{
+  "contract_version": "1.0",
+  "id": "ex-export-0001",
+  "operation": "ticket.export",
+  "requester": {
+    "kind": "agent",
+    "id": "AgentB"
+  },
+  "payload": {
+    "template": "pr-review",
+    "category": "Engineering",
+    "limit": 50
+  }
+}

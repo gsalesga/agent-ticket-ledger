@@ -1,0 +1,16 @@
+{
+  "contract_version": "1.0",
+  "id": "ex-select-0001",
+  "operation": "auditable.select",
+  "requester": {
+    "kind": "agent",
+    "id": "AgentB"
+  },
+  "payload": {
+    "ticket": "TIX-000001",
+    "key": "priority",
+    "values": [
+      "High"
+    ]
+  }
+}

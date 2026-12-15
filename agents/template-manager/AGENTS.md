@@ -68,7 +68,7 @@ python3 -m agent_ticket_ledger batch --actor template-writer --file -
 | `exec --actor template-writer` with `template.create` | Create a new **draft** version of a template |
 | `exec --actor template-writer` with `template.publish` | Publish a draft, **after the owner's approval**. Published templates are immutable. The previously published version of that template is retired automatically (listed in `retired`); there is no manual retire |
 | `exec --actor template-writer` with `category.create` | Create a category, optionally under a parent path |
-| `exec` with `ticket.view` or `ticket.list` | Read-only checks |
+| `exec` with `ticket.view`, `ticket.list` or `ticket.export` | Read-only checks |
 | `python3 -m agent_ticket_ledger verify` | Check the hash chains |
 
 ## Approval steps
@@ -80,6 +80,8 @@ python3 -m agent_ticket_ledger batch --actor template-writer --file -
 5. To change a published template, create the next draft with `template.create` (or reuse the existing draft of that template) and repeat.
 
 Edits forwarded by the ticket desk (for example, after the owner edits a template in a template view): handle them like any other forwarded request. They always stay in **draft**. They never carry `template.publish` or an approval, so never publish because of them. If the owner pastes commands meant for the ticket desk's template views into your chat, do not interpret them yourself: ask the owner to send them to the ticket desk.
+
+Template options: `daily_report` (`always` by default, `with_alarm` or `never`) decides whether its tickets appear in `daily-report`. A `selection` auditable needs `options` (1 to 40 unique texts, no `|`), optionally `multiple: true`, and its default choice goes in `data.values`; the options of tickets already created never change, so changing them means a new template version.
 
 Categories: create them when the owner asks. You do not assign categories to tickets; that is `ticket.categorize`, owned by `ticket-writer`.
 

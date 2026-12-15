@@ -23,16 +23,17 @@ It runs every write as the `auditable-writer` role, which owns `auditable_types`
 | Operation | What it does |
 |---|---|
 | `auditable_type.create` | Creates an auditable type, or a new version if the code already exists. |
-| `auditable.add`, `auditable.set_state`, `auditable.comment`, `auditable.attach`, `auditable.schedule_alarm`, `auditable.delete` | Auditables of a ticket. Normally done by working agents or the gateway, as `auditable-writer`. |
+| `auditable.add`, `auditable.set_state`, `auditable.select`, `auditable.comment`, `auditable.attach`, `auditable.schedule_alarm`, `auditable.delete` | Auditables of a ticket. Normally done by working agents or the gateway, as `auditable-writer`. |
 | `auditable.sign`, `auditable.revoke_signature` | Signatures are a human act: only at the owner's request. A revoked signature is kept and marked, never deleted. |
-| `ticket.view`, `ticket.list` | Read-only, allowed to every role. |
+| `ticket.view`, `ticket.list`, `ticket.export` | Read-only, allowed to every role. |
 
 Rules that follow from the ledger:
 
 - A type has a `code` (lowercase, digits and underscores), a `name`, an optional `description`, `has_state`, `allowed_states` and a `data_schema`.
 - Stateful types use a subset of `open`, `paused`, `resolved`, `not_applicable`. Stateless types (such as `comment`) use `has_state: false` and `allowed_states: ["active"]`.
 - Creating a type with an existing code adds a **new version**; earlier versions stay as they were.
-- The five generic seed types (`comment`, `task`, `date`, `file`, `signature`) are loaded with `seed`.
+- The six generic seed types (`comment`, `task`, `date`, `file`, `signature`, `selection`) are loaded with `seed`.
+- `selection` is a stateless type for choosing among fixed options. The engine knows its code: the options (1 to 40 texts, unique ignoring case, no `|`) and the `multiple` flag are set by the template (or by `auditable.add`) and never change afterwards; the chosen `values` change with `auditable.select`, which accepts only listed options and at most one unless `multiple` is true. Every change is logged.
 
 ## Limits
 

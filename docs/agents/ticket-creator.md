@@ -25,12 +25,12 @@ It runs every write as the `ticket-writer` role, which can write only `tickets`,
 | Operation | What it does |
 |---|---|
 | `ticket.create` | Creates a ticket from a published template **and its template auditables in the same transaction**. If anything fails, nothing is created. |
-| `ticket.update` | Changes the title, description, assignee or data of an open ticket. The code, template, requester and creation date never change. |
+| `ticket.update` | Changes the title, description, assignee or data of an open ticket. The code, template, requester and creation date never change. With `"mode": "merge"` only the keys given in `data` change (a key set to `null` is removed); by default (`replace`) `data` replaces all the ticket data. |
 | `ticket.categorize` | Adds or removes categories of a ticket. |
 | `ticket.close` | Closes a ticket by hand, with a `reason`. If required auditables are still pending, it fails with `REQUIRED_PENDING` unless `force` is set. |
 | `ticket.reopen` | Reopens a closed or cancelled ticket, with a `reason`. |
 | `ticket.cancel` | Cancels a ticket that is no longer needed (for example, created by mistake). Nothing is deleted. |
-| `ticket.view`, `ticket.list` | Read-only, allowed to every role. |
+| `ticket.view`, `ticket.list`, `ticket.export` | Read-only, allowed to every role. `ticket.export` returns many tickets (full view and categories) from one consistent snapshot, filtered by template, category (with its subtree) or status. |
 
 Rules that follow from the ledger:
 

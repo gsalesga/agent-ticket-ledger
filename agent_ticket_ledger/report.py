@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -20,9 +21,21 @@ def daily_report(db_path: str | Path, today: str | None = None, role: str = GATE
         totals = {s: 0 for s in STATUS_ORDER}
         for row in conn.execute("SELECT status, count(*) AS n FROM v_tickets GROUP BY status"):
             totals[row["status"]] = row["n"]
-        open_tickets = [dict(r) for r in conn.execute(
-            "SELECT code, title, assignee, status, pending_auditables, last_activity FROM v_tickets "
-            "WHERE status NOT IN ('closed', 'cancelled') ORDER BY last_activity, id")]
+        open_tickets = []
+        for r in conn.execute(
+                "SELECT v.id, v.code, v.title, v.assignee, v.status, v.pending_auditables, v.last_activity, tp.definition "
+                "FROM v_tickets v JOIN templates tp ON tp.id = v.template_id "
+                "WHERE v.status NOT IN ('closed', 'cancelled') ORDER BY v.last_activity, v.id"):
+            # The template decides: always (default), with_alarm (only with a pending alarm on a live auditable) or never.
+            mode = json.loads(r["definition"]).get("daily_report", "always")
+            if mode == "never":
+                continue
+            if mode == "with_alarm" and not conn.execute(
+                    "SELECT 1 FROM alarms al JOIN ticket_auditables a ON a.id = al.ticket_auditable_id "
+                    "WHERE a.ticket_id = ? AND al.status = 'pending' AND a.deleted = 0 AND a.state IN ('open', 'paused') LIMIT 1",
+                    (r["id"],)).fetchone():
+                continue
+            open_tickets.append({k: r[k] for k in ("code", "title", "assignee", "status", "pending_auditables", "last_activity")})
         alarms = []
         for r in conn.execute(
                 "SELECT t.code, t.title AS ticket_title, a.key, a.title AS auditable_title, a.state, al.due_date, al.fire_from "

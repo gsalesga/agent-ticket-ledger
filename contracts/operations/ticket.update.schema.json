@@ -32,6 +32,14 @@
     },
     "data": {
       "type": "object"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "replace",
+        "merge"
+      ],
+      "description": "How 'data' is applied (only together with 'data'). replace (default): 'data' replaces all the ticket data. merge: only the given keys change; a key set to null is removed."
     }
   }
 }

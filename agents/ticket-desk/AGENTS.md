@@ -65,11 +65,11 @@ python3 -m agent_ticket_ledger batch --actor gateway --file -
 
 | Command | Use |
 |---|---|
-| `exec --actor gateway` with `ticket.view`, `ticket.list` | Read tickets |
+| `exec --actor gateway` with `ticket.view`, `ticket.list`, `ticket.export` | Read tickets (`ticket.export`: many at once, from one snapshot) |
 | `python3 -m agent_ticket_ledger daily-report` | Read-only daily report |
 | `exec --actor gateway` with `ticket.create`, `ticket.update`, `ticket.categorize` | Create or change tickets for the owner |
 | `exec --actor gateway` with `ticket.close`, `ticket.reopen`, `ticket.cancel` | Ticket states |
-| `exec --actor gateway` with `auditable.set_state`, `auditable.add`, `auditable.delete`, `auditable.comment` | Auditables of a ticket |
+| `exec --actor gateway` with `auditable.set_state`, `auditable.select`, `auditable.add`, `auditable.delete`, `auditable.comment` | Auditables of a ticket |
 | `exec --actor gateway` with `auditable.sign`, `auditable.revoke_signature` | Signatures, only at the owner's request |
 | `exec --actor gateway` with `auditable.attach`, `auditable.schedule_alarm` | Attachments and alarms |
 | `batch --actor gateway` | Several changes, all or nothing |

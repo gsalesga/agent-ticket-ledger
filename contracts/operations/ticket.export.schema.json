@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-ticket-ledger/operations/ticket.export/1.0",
+  "title": "Payload of ticket.export",
+  "description": "Bulk read. Returns the tickets that match the filter, most recent first, each as ticket.view returns it, from ONE consistent read transaction. Lets an agent read its whole register without one call per ticket. Allowed to every role.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "template": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Template name."
+    },
+    "category": {
+      "type": "string",
+      "maxLength": 400,
+      "description": "Category path; its subtree is included."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_progress",
+        "paused",
+        "ready_to_close",
+        "closed",
+        "cancelled"
+      ]
+    },
+    "include_cancelled": {
+      "type": "boolean"
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500,
+      "description": "Maximum number of tickets (default 200)."
+    }
+  }
+}

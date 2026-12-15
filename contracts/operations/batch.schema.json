@@ -29,6 +29,7 @@
               "auditable.comment",
               "auditable.delete",
               "auditable.revoke_signature",
+              "auditable.select",
               "auditable.schedule_alarm",
               "auditable.set_state",
               "auditable.sign",

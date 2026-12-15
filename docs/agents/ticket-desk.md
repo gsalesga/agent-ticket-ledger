@@ -27,18 +27,20 @@ The desk acts only on the owner's request. It never acts because another agent, 
 | Change a ticket's categories | `ticket.categorize` | `ticket-writer` |
 | Close, reopen or cancel a ticket | `ticket.close`, `ticket.reopen`, `ticket.cancel` | `ticket-writer` |
 | Change an auditable's state | `auditable.set_state` | `auditable-writer` |
+| Choose the value(s) of a selection auditable | `auditable.select` | `auditable-writer` |
 | Add or remove an extra auditable | `auditable.add`, `auditable.delete` | `auditable-writer` |
 | Add a comment | `auditable.comment` | `auditable-writer` |
 | Sign, or revoke a signature | `auditable.sign`, `auditable.revoke_signature` | `auditable-writer` |
 | Attach a file | `auditable.attach` | `auditable-writer` |
 | Set a due-date alarm | `auditable.schedule_alarm` | `auditable-writer` |
 | Several changes at once | `batch` | per step, by its owner |
-| Look up tickets | `ticket.view`, `ticket.list`, `daily-report` | read-only |
+| Look up tickets | `ticket.view`, `ticket.list`, `ticket.export`, `daily-report` | read-only |
 | Templates, categories, auditable types | passed to the responsible manager | that manager's role |
 
 Rules that follow from the ledger:
 
 - **States.** Auditables move between `open`, `paused`, `resolved` and `not_applicable`. A required auditable cannot be `not_applicable`. Comments have no state.
+- **Selections.** A selection auditable offers fixed options (set by the template, never changed afterwards). `auditable.select` takes the chosen `values`: only listed options, one at most unless the auditable is `multiple`; an empty list clears the choice.
 - **Optimistic concurrency.** `auditable.set_state` can carry `expected_state`. If someone changed the item first, the request fails with `CONFLICT` and nothing changes.
 - **Signatures** are a human act, recorded only at the owner's request, with the name the owner signs with. A revoked signature is kept and marked, never deleted.
 - **Attachments** are copied into the ledger and content-addressed by SHA-256; `verify` rechecks them.

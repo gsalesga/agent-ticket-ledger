@@ -67,12 +67,12 @@ python3 -m agent_ticket_ledger batch --actor ticket-writer --file -
 | Command | Use |
 |---|---|
 | `exec --actor ticket-writer` with `ticket.create` | Create a ticket from a published template |
-| `exec --actor ticket-writer` with `ticket.update` | Change title, description, assignee or data |
+| `exec --actor ticket-writer` with `ticket.update` | Change title, description, assignee or data. `"mode": "merge"` changes only the given `data` keys (`null` removes one); the default `replace` replaces all the data |
 | `exec --actor ticket-writer` with `ticket.categorize` | Add or remove categories |
 | `exec --actor ticket-writer` with `ticket.close` | Close by hand with a `reason`. Fails with `REQUIRED_PENDING` if required auditables are pending, unless `force` is set |
 | `exec --actor ticket-writer` with `ticket.reopen` | Reopen a closed or cancelled ticket |
 | `exec --actor ticket-writer` with `ticket.cancel` | Cancel a ticket that is no longer needed; nothing is deleted |
-| `exec` with `ticket.view` or `ticket.list` | Read-only |
+| `exec` with `ticket.view`, `ticket.list` or `ticket.export` | Read-only (`ticket.export`: many tickets from one snapshot) |
 | `batch --actor ticket-writer` | Several ticket changes, all or nothing |
 | `python3 -m agent_ticket_ledger verify` | Review: recompute the hash chains |
 

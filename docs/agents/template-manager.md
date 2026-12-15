@@ -23,12 +23,14 @@ It runs every write as the `template-writer` role, which can write only `templat
 | `template.create` | Creates a new **draft** version of a template (version +1 if the name already exists). Published versions are not changed. |
 | `template.publish` | Publishes a draft. A published template becomes immutable. |
 | `category.create` | Creates a category, optionally under an existing parent path. |
-| `ticket.view`, `ticket.list` | Read-only, to check how templates are used. |
+| `ticket.view`, `ticket.list`, `ticket.export` | Read-only, to check how templates are used. |
 
 Rules that follow from the ledger:
 
 - Each auditable in a template has a `key` (unique within the template), a `type` (an active type code), an optional `title`, `required` (a required auditable cannot be removed from a ticket), an optional `initial_state` and optional initial `data` that must match the type's data schema.
 - A template can set `default_categories`: category paths applied to tickets created from it.
+- A template can set `daily_report`: `always` (default), `with_alarm` (its tickets appear in `daily-report` only while they have a pending alarm on an open or paused auditable) or `never`.
+- **Selection auditables** (type `selection`) carry `options` (1 to 40 texts, unique ignoring case, no `|`) and optionally `multiple: true`. The default choice goes in `data.values`. For tickets already created the options never change: to change them, publish a new version of the template.
 - A published template is immutable; to change it, create a new draft version and publish that one. Tickets already created keep the version they were born with.
 - **Publishing retires the previous version automatically.** When a draft is published, the version of that template that was published until then becomes `retired`, in the same transaction. The result lists it in `retired` (empty if there was none), and the log records a `template.supersede` entry for it. There is **no manual retire operation**. Tickets already created with the retired version do not change: they stay linked to it. If publishing fails, nothing changes (all or nothing, also inside a `batch`).
 - If a template needs an auditable type that does not exist, the template manager does **not** invent it. It asks the [auditable-type catalogue agent](auditable-catalog.md) and waits.

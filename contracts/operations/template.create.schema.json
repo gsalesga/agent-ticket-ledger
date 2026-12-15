@@ -63,6 +63,21 @@
           },
           "data": {
             "type": "object"
+          },
+          "options": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "description": "Only for 'selection' auditables, where it is required: the options (unique ignoring case, no '|'). The default choice goes in data.values."
+          },
+          "multiple": {
+            "type": "boolean",
+            "description": "Only for 'selection' auditables: true accepts several values (default false: one at most)."
           }
         }
       }
@@ -75,6 +90,15 @@
         "minLength": 1,
         "maxLength": 400
       }
+    },
+    "daily_report": {
+      "type": "string",
+      "enum": [
+        "always",
+        "with_alarm",
+        "never"
+      ],
+      "description": "Whether the tickets of this template appear in daily-report: always (default), with_alarm (only with a pending alarm on an open or paused auditable) or never."
     }
   }
 }
